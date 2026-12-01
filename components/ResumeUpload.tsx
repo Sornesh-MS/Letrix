@@ -2,6 +2,7 @@
 
 import { CheckCircle2, FileText, Upload, X } from "lucide-react";
 import { ChangeEvent, DragEvent, useRef, useState } from "react";
+import { MAX_RESUME_BYTES } from "@/lib/fileLimits";
 
 const ACCEPTED_TYPE = "application/pdf";
 const ACCEPTED_EXTENSION = ".pdf";
@@ -31,8 +32,8 @@ export function ResumeUpload({ file, onFileChange }: ResumeUploadProps) {
       return;
     }
 
-    if (selected.size > 5 * 1024 * 1024) {
-      setError("File must be under 5 MB.");
+    if (selected.size > MAX_RESUME_BYTES) {
+      setError("File must be 4 MB or smaller.");
       return;
     }
 
@@ -84,7 +85,7 @@ export function ResumeUpload({ file, onFileChange }: ResumeUploadProps) {
             Your resume goes here
             </p>
             <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-              .pdf (Max size 5MB)
+              .pdf (Max size 4 MB)
             </p>
           </div>
           <input

@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "CoverCraft — ATS Cover Letter Generator",
+  title: "Letrix — ATS Cover Letter Generator",
   description:
     "Generate ATS-friendly cover letters tailored to your resume and job description.",
 };

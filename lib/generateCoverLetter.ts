@@ -104,7 +104,7 @@ export async function generateCoverLetter(
   const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey || apiKey === "your_gemini_api_key_here") {
-    return generateFallbackCoverLetter(resumeText, jobDescription);
+    throw new Error("Set GEMINI_API_KEY in the deployment environment to generate a cover letter.");
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
@@ -136,48 +136,4 @@ export async function generateCoverLetter(
       ? errors[errors.length - 1].replace(/^\[[^\]]+\]\s*/, "")
       : "All Gemini models failed. Check your API key and quota."
   );
-}
-
-function generateFallbackCoverLetter(
-  resumeText: string,
-  jobDescription: string
-): string {
-  const resumeSnippet = resumeText.slice(0, 300).trim();
-  const jdKeywords = extractKeywords(jobDescription).slice(0, 8).join(", ");
-
-  return `Dear Hiring Manager,
-
-I am writing to express my strong interest in the position described in your job posting. With a background that aligns closely with your requirements, I am confident in my ability to contribute meaningfully to your team.
-
-My professional experience includes skills and accomplishments relevant to this role. ${resumeSnippet}${resumeText.length > 300 ? "..." : ""}
-
-I am particularly drawn to this opportunity because it calls for expertise in areas where I have demonstrated success, including ${jdKeywords || "the core competencies outlined in your posting"}. I am eager to bring my track record of delivering results to your organization.
-
-Thank you for considering my application. I welcome the opportunity to discuss how my experience and skills can support your team's goals.
-
-Sincerely,
-[Your Name]
-
----
-Note: This is a template cover letter generated without an AI API key. Set GEMINI_API_KEY in your .env file for fully personalized, AI-crafted results.`;
-}
-
-function extractKeywords(text: string): string[] {
-  const stopWords = new Set([
-    "the", "and", "for", "with", "that", "this", "will", "have", "from",
-    "your", "our", "are", "you", "all", "can", "been", "their", "they",
-  ]);
-
-  const words = text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
-    .split(/\s+/)
-    .filter((w) => w.length > 4 && !stopWords.has(w));
-
-  const freq = new Map<string, number>();
-  for (const w of words) freq.set(w, (freq.get(w) ?? 0) + 1);
-
-  return [...freq.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .map(([word]) => word);
 }

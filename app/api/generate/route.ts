@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateCoverLetter } from "@/lib/generateCoverLetter";
 import { parseResumeFile } from "@/lib/parseResume";
+import { MAX_RESUME_BYTES } from "@/lib/fileLimits";
 import { countWords, MAX_WORDS } from "@/lib/wordLimit";
 
 export const runtime = "nodejs";
@@ -15,6 +16,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "Please upload your resume." },
         { status: 400 }
+      );
+    }
+
+    if (resume.size > MAX_RESUME_BYTES) {
+      return NextResponse.json(
+        { error: "Resume PDF must be 4 MB or smaller." },
+        { status: 413 }
       );
     }
 
